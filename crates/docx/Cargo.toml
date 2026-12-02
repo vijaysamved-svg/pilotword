@@ -1,0 +1,27 @@
+[package]
+name = "pilotword-docx"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "PilotWord DOCX (OOXML WordprocessingML) reader and writer"
+
+[lints]
+workspace = true
+
+[dependencies]
+craft-docx = { workspace = true }
+craft-wordmodel = { workspace = true }
+pilotword-doc = { workspace = true }
+craft-xml = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+pilotword-doc = { workspace = true, features = ["test-support"] }
+pilotword-geom = { workspace = true, features = ["image"] }
+base64 = { workspace = true }
+cfb = { workspace = true }
+log = { workspace = true }
+proptest = { workspace = true }
+image = { workspace = true }
+craft-zip = { workspace = true }

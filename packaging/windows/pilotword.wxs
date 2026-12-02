@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <?ifndef HasCraftFontLicences ?>
+  <?define HasCraftFontLicences=0 ?>
+  <?endif?>
+  <Package Name="PilotWord" Manufacturer="Learning Machines LLC" Version="$(var.Version)" UpgradeCode="075497F9-E861-45D0-9C7F-A74F8C34E6BA" Scope="perUserOrMachine" Compressed="yes" Language="1033">
+    <SummaryInformation Description="PilotWord word processor" Manufacturer="Learning Machines LLC" />
+    <?include $(sys.SOURCEFILEDIR)install-policy.wxi?>
+    <!-- Same-version upgrades let successive pre-releases of one X.Y.Z replace each other
+         (MSI versions are numeric, so 1.2.3-rc.1 and 1.2.3-rc.2 are both 1.2.3). -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of PilotWord is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="PilotwordIcon.ico" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="PilotwordIcon.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/storytold/wordcraft" />
+    <Property Id="ARPURLUPDATEINFO" Value="https://github.com/storytold/wordcraft" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/storytold" />
+
+    <!-- Installer UI (#198): WixUI_Minimal is welcome + license, progress, then a finish page so
+         people can see the install worked. Its dialogs and bitmaps are WiX's own
+         (WixToolset.UI.wixext); package.ps1 builds the license RTF from LICENSE-MIT and
+         LICENSE-APACHE. The finish page offers to launch PilotWord (ticked by default) through
+         WixShellExec (WixToolset.Util.wixext); silent installs (/qn) never show it. -->
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.LicenseRtf)" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch PilotWord" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <Property Id="WixShellExecTarget" Value="[#PilotwordExe]" />
+    <CustomAction Id="LaunchPilotword" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)" DllEntry="WixShellExec" Impersonate="yes" Return="ignore" />
+    <UI>
+      <ui:WixUI Id="WixUI_Minimal" />
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchPilotword" Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+    </UI>
+
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="CraftSuiteFolder" Name="DeskPilot">
+        <Directory Id="INSTALLFOLDER" Name="PilotWord" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="Main" Title="PilotWord" Level="1">
+      <ComponentGroupRef Id="AppNotices" />
+      <?if $(var.HasCraftFontLicences) = 1 ?>
+      <ComponentGroupRef Id="CraftFontLicences" />
+      <?endif?>
+      <ComponentGroupRef Id="PilotwordFiles" />
+    </Feature>
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="AppNotices" Directory="INSTALLFOLDER">
+      <Files Include="$(var.AppNoticesDir)\**" />
+    </ComponentGroup>
+    <?if $(var.HasCraftFontLicences) = 1 ?>
+    <ComponentGroup Id="CraftFontLicences" Directory="INSTALLFOLDER">
+      <Files Include="$(var.DocsDir)\**" />
+    </ComponentGroup>
+    <?endif?>
+    <ComponentGroup Id="PilotwordFiles" Directory="INSTALLFOLDER">
+      <Component Id="PilotwordApp" Guid="855DCEC6-9285-444F-9382-9654B83B34F6">
+        <File Id="PilotwordExe" Source="$(var.BinDir)\pilotword.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="PilotWord" Description="PilotWord word processor" WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="PilotwordIcon.ico" IconIndex="0" />
+        </File>
+
+        <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\pilotword.exe" Value="[#PilotwordExe]" Type="string" />
+      <RegistryValue Root="HKMU" Key="Software\PilotWord" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
+      </Component>
+
+      <!-- File associations (#295). Each document type gets a PilotWord ProgId (name, icon, open
+           command) and is listed under the extension's OpenWithProgids, so PilotWord shows in
+           Explorer's "Open with". The Word, RTF and ODT types are also PilotWord's Capabilities
+           (RegisteredApplications), so it appears in Settings › Default apps, where the user
+           makes it the default (File › Options › General opens that page). Nothing here sets an
+           extension's default: the installer never takes over .docx from another app. Markdown and
+           plain text are only "Open with" candidates. Removed again on uninstall. -->
+      <Component Id="PilotwordFileTypes" Guid="EFF89E6A-F9B8-49F9-B3AE-E243347484B4">
+        <RegistryValue Root="HKMU" Key="Software\RegisteredApplications" Name="PilotWord" Value="Software\PilotWord\Capabilities" Type="string" KeyPath="yes" />
+        <RegistryValue Root="HKMU" Key="Software\PilotWord\Capabilities" Name="ApplicationName" Value="PilotWord" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\PilotWord\Capabilities" Name="ApplicationDescription" Value="Write and design documents; open and save Word files." Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\PilotWord\Capabilities" Name="ApplicationIcon" Value="&quot;[#PilotwordExe]&quot;,0" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\pilotword.exe" Name="FriendlyAppName" Value="PilotWord" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\pilotword.exe\shell\open\command" Value="&quot;[#PilotwordExe]&quot; &quot;%1&quot;" Type="string" />
+
+        <ProgId Id="PilotWord.Document" Description="Word Document" Icon="PilotwordExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\PilotWord.Document\shell\open\command" Value="&quot;[#PilotwordExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.docx\OpenWithProgids" Name="PilotWord.Document" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\pilotword.exe\SupportedTypes" Name=".docx" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\PilotWord\Capabilities\FileAssociations" Name=".docx" Value="PilotWord.Document" Type="string" />
+
+        <ProgId Id="PilotWord.DocumentMacroEnabled" Description="Word Macro-Enabled Document" Icon="PilotwordExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\PilotWord.DocumentMacroEnabled\shell\open\command" Value="&quot;[#PilotwordExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.docm\OpenWithProgids" Name="PilotWord.DocumentMacroEnabled" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\pilotword.exe\SupportedTypes" Name=".docm" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\PilotWord\Capabilities\FileAssociations" Name=".docm" Value="PilotWord.DocumentMacroEnabled" Type="string" />
+
+        <ProgId Id="PilotWord.Template" Description="Word Template" Icon="PilotwordExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\PilotWord.Template\shell\open\command" Value="&quot;[#PilotwordExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.dotx\OpenWithProgids" Name="PilotWord.Template" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\pilotword.exe\SupportedTypes" Name=".dotx" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\PilotWord\Capabilities\FileAssociations" Name=".dotx" Value="PilotWord.Template" Type="string" />
+
+        <ProgId Id="PilotWord.TemplateMacroEnabled" Description="Word Macro-Enabled Template" Icon="PilotwordExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\PilotWord.TemplateMacroEnabled\shell\open\command" Value="&quot;[#PilotwordExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.dotm\OpenWithProgids" Name="PilotWord.TemplateMacroEnabled" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\pilotword.exe\SupportedTypes" Name=".dotm" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\PilotWord\Capabilities\FileAssociations" Name=".dotm" Value="PilotWord.TemplateMacroEnabled" Type="string" />
+
+        <ProgId Id="PilotWord.LegacyDocument" Description="Legacy Word Document" Icon="PilotwordExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\PilotWord.LegacyDocument\shell\open\command" Value="&quot;[#PilotwordExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.doc\OpenWithProgids" Name="PilotWord.LegacyDocument" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\pilotword.exe\SupportedTypes" Name=".doc" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\PilotWord\Capabilities\FileAssociations" Name=".doc" Value="PilotWord.LegacyDocument" Type="string" />
+
+        <ProgId Id="PilotWord.LegacyTemplate" Description="Legacy Word Template" Icon="PilotwordExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\PilotWord.LegacyTemplate\shell\open\command" Value="&quot;[#PilotwordExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.dot\OpenWithProgids" Name="PilotWord.LegacyTemplate" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\pilotword.exe\SupportedTypes" Name=".dot" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\PilotWord\Capabilities\FileAssociations" Name=".dot" Value="PilotWord.LegacyTemplate" Type="string" />
+
+        <ProgId Id="PilotWord.RichText" Description="Rich Text Document" Icon="PilotwordExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\PilotWord.RichText\shell\open\command" Value="&quot;[#PilotwordExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.rtf\OpenWithProgids" Name="PilotWord.RichText" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\pilotword.exe\SupportedTypes" Name=".rtf" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\PilotWord\Capabilities\FileAssociations" Name=".rtf" Value="PilotWord.RichText" Type="string" />
+
+        <ProgId Id="PilotWord.OpenDocumentText" Description="OpenDocument Text" Icon="PilotwordExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\PilotWord.OpenDocumentText\shell\open\command" Value="&quot;[#PilotwordExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.odt\OpenWithProgids" Name="PilotWord.OpenDocumentText" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\pilotword.exe\SupportedTypes" Name=".odt" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\PilotWord\Capabilities\FileAssociations" Name=".odt" Value="PilotWord.OpenDocumentText" Type="string" />
+
+        <ProgId Id="PilotWord.Markdown" Description="Markdown Document" Icon="PilotwordExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\PilotWord.Markdown\shell\open\command" Value="&quot;[#PilotwordExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.md\OpenWithProgids" Name="PilotWord.Markdown" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\pilotword.exe\SupportedTypes" Name=".md" Value="" Type="string" />
+
+        <ProgId Id="PilotWord.PlainText" Description="Text Document" Icon="PilotwordExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\PilotWord.PlainText\shell\open\command" Value="&quot;[#PilotwordExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.txt\OpenWithProgids" Name="PilotWord.PlainText" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\pilotword.exe\SupportedTypes" Name=".txt" Value="" Type="string" />
+      </Component>
+
+      <Component Id="PilotwordCli">
+        <File Id="PilotwordCliExe" Source="$(var.BinDir)\pilotword-cli.exe" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+</Wix>

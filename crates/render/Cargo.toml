@@ -1,0 +1,22 @@
+[package]
+name = "pilotword-render"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "PilotWord rasteriser: pages and thumbnails from the layout display list (vello_cpu), PNG/JPEG export"
+
+[lints]
+workspace = true
+
+[dependencies]
+pilotword-geom = { workspace = true, features = ["image"] }
+pilotword-doc = { workspace = true }
+pilotword-fonts = { workspace = true }
+pilotword-layout = { workspace = true }
+craft-metafile = { workspace = true }
+vello_cpu = { workspace = true }
+image = { workspace = true }
+log = { workspace = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+vello_cpu = { workspace = true, features = ["multithreading"] }

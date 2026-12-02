@@ -1,0 +1,21 @@
+[package]
+name = "pilotword-zotero"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "PilotWord Zotero integration: Zotero's word-processor wire protocol, answered against an engine Session"
+
+[lints]
+workspace = true
+
+[dependencies]
+pilotword-doc = { workspace = true }
+pilotword-engine = { workspace = true }
+pilotword-formats = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+log = { workspace = true }
+
+[dev-dependencies]
+pilotword-docx = { workspace = true }
+proptest = { workspace = true }

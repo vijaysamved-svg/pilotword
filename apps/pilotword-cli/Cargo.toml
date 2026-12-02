@@ -1,0 +1,30 @@
+[package]
+name = "pilotword-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "PilotWord command line: convert, inspect, render, run commands, MCP server"
+
+[[bin]]
+name = "pilotword-cli"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+pilotword-doc = { workspace = true }
+pilotword-engine = { workspace = true }
+pilotword-render = { workspace = true }
+pilotword-mcp = { workspace = true }
+pilotword-zotero = { workspace = true }
+pilotword-validate = { workspace = true }
+serde_json = { workspace = true }
+sys-locale = "0.3"
+
+[dev-dependencies]
+pilotword-fonts = { workspace = true }
+pilotword-geom = { workspace = true, features = ["image"] }
+image = { workspace = true }
+craft-zip = { workspace = true }

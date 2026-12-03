@@ -2023,12 +2023,12 @@ fn title_and_account_buttons_work() {
         (Role::Button, "Undo History"),
         (Role::Button, "Customize Quick Access Toolbar"),
         (Role::Button, "Document1 \u{2014} Not saved"),
-        (Role::Button, "Discord"),
         (Role::Button, "PilotWord User"),
     ] {
         assert!(h.query_by_role_and_label(role, label).is_some(), "title bar missing {role:?} {label:?}");
     }
     assert!(h.query_by_label("Search commands and help").is_some(), "title bar missing Search commands and help");
+    assert!(h.query_by_role_and_label(Role::Button, "Discord").is_none(), "DeskPilot Studio: no Discord button");
 
     h.get_by_role_and_label(Role::Button, "Document1 \u{2014} Not saved").click();
     h.step();

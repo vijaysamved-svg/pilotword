@@ -3,6 +3,10 @@
 <h1 align="center">PilotWord</h1>
 <p align="center"><b>Word processor: styles, tables, citations, tracked changes and DOCX.</b><br>Part of <b>DeskPilot Studio</b>, the one dashboard for every creative and office tool.</p>
 
+<p align="center"><img src="docs/deskpilot/screenshot.png" alt="PilotWord running in DeskPilot Studio" width="900"></p>
+
+*PilotWord built from this repository and running on Windows (our own screenshot).*
+
 ## What it is
 
 PilotWord is one of the engines of **DeskPilot Studio**. In the Studio it backs the **Docs** editor: the Studio's

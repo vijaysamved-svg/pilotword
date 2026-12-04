@@ -148,7 +148,7 @@ fn changed_zoom_survives_merged_settings_and_reads_back_as_page_width() {
     let updated_zoom = r#"<w:zoom w:val="bestFit" w:percent="145"/>"#;
     for original in [SETTINGS.to_string(), SETTINGS.replace(old_zoom, "")] {
         let mut doc = pilotword_docx::read(&with_settings(&original)).unwrap();
-        assert!(doc.passthrough.contains_key("pilotword:settings.orig"));
+        assert!(doc.passthrough.contains_key("wordcraft:settings.orig"));
         doc.settings.zoom = Some(pilotword_doc::Zoom { percent: 145, fit: Some(pilotword_doc::ZoomFit::PageWidth) });
         let bytes = pilotword_docx::write(&doc).unwrap();
         let settings = text(&unzip(&bytes), "word/settings.xml");
@@ -177,7 +177,7 @@ fn changed_zoom_survives_merged_settings_and_reads_back_as_page_width() {
 fn settings_written_by_pilotword_keep_no_original() {
     let doc = pilotword_doc::Document::new();
     let back = pilotword_docx::read(&pilotword_docx::write(&doc).unwrap()).unwrap();
-    assert!(!back.passthrough.contains_key("pilotword:settings.orig"), "{:?}", back.passthrough.keys());
+    assert!(!back.passthrough.contains_key("wordcraft:settings.orig"), "{:?}", back.passthrough.keys());
     assert_eq!(text(&save(&back), "word/settings.xml"), text(&save(&doc), "word/settings.xml"));
 }
 

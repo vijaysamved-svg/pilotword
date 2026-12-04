@@ -12,7 +12,7 @@ pub(crate) const PART: &str = "customxml/pilotwordfit.xml";
 /// Root element of the store.
 pub(crate) const ROOT: &str = "pilotwordFit";
 /// Namespace of the store.
-pub(crate) const NS: &str = "urn:pilotword:fit";
+pub(crate) const NS: &str = "urn:wordcraft:fit";
 /// Marker attribute the parser keeps (namespace declarations are stripped from `El`).
 pub(crate) const KIND: &str = "pilotword-fit-v1";
 

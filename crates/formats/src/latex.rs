@@ -20,7 +20,16 @@ pub fn parse(text: &str) -> craft_flow::Flow {
 
 pub fn export(doc: &Document) -> String {
     match pilotword_docx::to_shared_model(doc) {
-        Ok(shared) => craft_latex::export(&shared),
+        Ok(shared) => our_header(craft_latex::export(&shared)),
         Err(_) => String::new(),
+    }
+}
+
+/// The shared LaTeX writer opens every file with a "% Written by <its app> (<its web page>)." comment:
+/// files from PilotWord say PilotWord, with no web address.
+fn our_header(tex: String) -> String {
+    match tex.split_once('\n') {
+        Some((first, rest)) if first.starts_with("% Written by ") => format!("% Written by PilotWord.\n{rest}"),
+        _ => tex,
     }
 }

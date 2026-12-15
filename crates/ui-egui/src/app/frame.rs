@@ -181,7 +181,7 @@ impl WordApp {
         }
         self.refocus_after_chrome_click(ctx, regions);
         if let Some(url) = self.canvas.open_url.take()
-            && !(url.contains("github.com/storytold") || url.contains("discord"))
+            && !url.contains("github.com/storytold")
         {
             // DeskPilot Studio: upstream pages and community links never open.
             ctx.open_url(egui::OpenUrl::new_tab(url));

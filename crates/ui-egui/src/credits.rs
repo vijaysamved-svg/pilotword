@@ -66,7 +66,7 @@ pub fn credits() -> Credits {
 }
 
 /// The About tab's contents: name, blurb, version and build, and the project links in the old About's order (site,
-/// Discord, source), one to a line. A Nightly window names its channel, its exact feed version
+/// source), one to a line. A Nightly window names its channel, its exact feed version
 /// and commit, and offers a link to report a problem.
 pub fn about_info() -> AboutInfo {
     about_info_for(crate::os_window::identity(), option_env!("PILOTWORD_BUILD_SHA"))

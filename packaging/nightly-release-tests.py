@@ -371,11 +371,11 @@ class NightlyEnabledCallers(unittest.TestCase):
     """Producer, dispatch and signer run only in their exact context, for the reviewed actors."""
 
     GUARDS = {
-        "nightly.yml": "github.repository == 'storytold/pilotword' && github.ref == 'refs/heads/main' && "
+        "nightly.yml": "github.repository == 'vijaysamved-svg/pilotword' && github.ref == 'refs/heads/main' && "
                        "github.ref_type == 'branch' && (github.event_name == 'schedule' || "
                        "github.event_name == 'workflow_dispatch')",
-        "nightly-dispatch.yml": "github.repository == 'storytold/pilotword' && github.event_name == 'workflow_run'",
-        "nightly-sign.yml": "github.repository == 'storytold/pilotword' && github.event_name == 'workflow_dispatch' && "
+        "nightly-dispatch.yml": "github.repository == 'vijaysamved-svg/pilotword' && github.event_name == 'workflow_run'",
+        "nightly-sign.yml": "github.repository == 'vijaysamved-svg/pilotword' && github.event_name == 'workflow_dispatch' && "
                             "github.ref == 'refs/heads/nightly-signer' && github.ref_type == 'branch'",
     }
 
@@ -433,7 +433,7 @@ class NightlyInstalledPolicy(unittest.TestCase):
     def test_exact_v3_fields_and_repository_identity(self):
         self.assertEqual(set(self.policy), self.EXPECTED_KEYS)
         self.assertEqual(self.policy["schema"], "craft-nightly-release-policy/v3")
-        self.assertEqual(self.policy["repository"], "storytold/pilotword")
+        self.assertEqual(self.policy["repository"], "vijaysamved-svg/pilotword")
         self.assertEqual(self.policy["release_branch"], SIGNER_BRANCH,
                          "the signer runs on its dedicated branch")
         self.assertIs(type(self.policy["repository_id"]), int)
@@ -472,7 +472,7 @@ class NightlyInstalledPolicy(unittest.TestCase):
         candidate = self.policy["candidate_policy"]
         self.assertEqual(set(candidate), {"schema", "epoch", "repository", "branch", "required_workflows", "sonar"})
         self.assertEqual(candidate["schema"], "craft-nightly-candidate-policy/v3")
-        self.assertEqual((candidate["repository"], candidate["branch"]), ("storytold/pilotword", "main"))
+        self.assertEqual((candidate["repository"], candidate["branch"]), ("vijaysamved-svg/pilotword", "main"))
         self.assertTrue(isinstance(candidate["epoch"], str) and 0 < len(candidate["epoch"]) <= 128)
         rows = candidate["required_workflows"]
         self.assertTrue(rows)

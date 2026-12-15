@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Seeded stress-file generator for pilotword-validate (storytold/pilotword #5848).
+"""Seeded stress-file generator for pilotword-validate (vijaysamved-svg/pilotword #5848).
 
 Builds .docx files that are VALID BY CONSTRUCTION but maximal: every Word
 feature family at scale, in combination. Two consumers:

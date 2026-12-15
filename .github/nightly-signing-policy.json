@@ -1,6 +1,6 @@
 {
   "schema": "craft-nightly-release-policy/v3",
-  "repository": "storytold/pilotword",
+  "repository": "vijaysamved-svg/pilotword",
   "repository_id": 1408489772,
   "producer_workflow_id": 429734489,
   "producer_workflow_path": ".github/workflows/nightly.yml",
@@ -20,7 +20,7 @@
   "candidate_policy": {
     "schema": "craft-nightly-candidate-policy/v3",
     "epoch": "pilotword-nightly-20261124",
-    "repository": "storytold/pilotword",
+    "repository": "vijaysamved-svg/pilotword",
     "branch": "main",
     "required_workflows": [
       {

@@ -13,8 +13,8 @@
 
     <Icon Id="PilotwordIcon.ico" SourceFile="$(var.IconPath)" />
     <Property Id="ARPPRODUCTICON" Value="PilotwordIcon.ico" />
-    <Property Id="ARPURLINFOABOUT" Value="https://github.com/storytold/wordcraft" />
-    <Property Id="ARPURLUPDATEINFO" Value="https://github.com/storytold/wordcraft" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/vijaysamved-svg/pilotword" />
+    <Property Id="ARPURLUPDATEINFO" Value="https://github.com/vijaysamved-svg/pilotword" />
     <Property Id="ARPHELPLINK" Value="https://github.com/storytold" />
 
     <!-- Installer UI (#198): WixUI_Minimal is welcome + license, progress, then a finish page so

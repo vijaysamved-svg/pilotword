@@ -219,7 +219,7 @@ mod tests {
         let is_cjk_script = |script: &str| matches!(script, "Hani" | "Hira" | "Kana" | "Hang" | "Bopo");
 
         let en = Lang::EN;
-        let ja = crate::i18n::fixture_lang("ja", "\tHome\tホーム\n");
+        let ja = crate::i18n::fixture_lang("ko", "\tHome\t홈\n");
         let ar = crate::i18n::fixture_lang("ar", "\tHome\tالرئيسية\n");
 
         // Installing the production `ui_fonts` stack and painting Latin text never requests or
@@ -289,7 +289,7 @@ mod tests {
             ui_fonts(ar).on_demand(Arc::clone(&ar_spy) as Arc<dyn FontCandidates>).install(&ar_no_embed_ctx);
         } else {
             UiFonts::new(&I18nScripts)
-                .languages(&["en", "ja", "ar"])
+                .languages(&["en", "ko", "ar"])
                 .ui_language(ar.code())
                 .on_demand(Arc::clone(&ar_spy) as Arc<dyn FontCandidates>)
                 .install(&ar_no_embed_ctx);

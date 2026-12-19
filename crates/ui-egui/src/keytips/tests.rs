@@ -111,7 +111,7 @@ fn a_menu_buttons_keytip_does_not_depend_on_the_language() {
     let paste_badge = &english_badges[paste_idx];
     assert!(!paste_badge.is_empty(), "Paste receives a keytip badge");
 
-    for lang in ["de", "fr", "es", "tr", "pseudo", "ja", "zh", "pt-BR"] {
+    for lang in ["de", "fr", "es", "tr", "pseudo", "ko", "pt-BR"] {
         let folder = craft::i18n::Folder::new(lang);
         let badges = craft::keymap::mnemonic::assign_keytips(&labels, &reserved, &folder);
         assert_eq!(&badges[paste_idx], paste_badge, "language={lang}: Paste badge must stay {paste_badge} regardless of language");

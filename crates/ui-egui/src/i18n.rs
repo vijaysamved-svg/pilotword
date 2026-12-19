@@ -65,7 +65,7 @@ pub const AUTO: &str = "auto";
 /// One interface language PilotWord offers: what the app needs beyond the catalogs. Its name and
 /// translations come from craft-i18n.
 pub struct LangInfo {
-    /// BCP 47 code, lowercase (`ja`, `zh-hans`). Also the `language` setting's value and the
+    /// BCP 47 code, lowercase (`ko`, `pt-br`). Also the `language` setting's value and the
     /// craft-i18n locale.
     pub code: &'static str,
     /// Which CJK interface face comes first (Chinese text wants the Chinese face).
@@ -77,13 +77,8 @@ pub struct LangInfo {
 
 /// The languages PilotWord offers, when their catalogs are embedded. English first: it is the
 /// fallback and the source language.
-pub static LANGUAGES: [LangInfo; 30] = [
+pub static LANGUAGES: [LangInfo; 27] = [
     LangInfo { code: "en", prefer_hans: false, editing_lang: None },
-    // Simplified Chinese; `zh`, `zh-CN`, `zh-SG` and `zh-Hans-*` resolve here (the crate's matching).
-    LangInfo { code: "zh-hans", prefer_hans: true, editing_lang: None },
-    // Traditional Chinese (Taiwan vocabulary); `zh-TW`, `zh-HK`, `zh-MO` and `zh-Hant-*` resolve here.
-    LangInfo { code: "zh-hant", prefer_hans: true, editing_lang: None },
-    LangInfo { code: "ja", prefer_hans: false, editing_lang: None },
     LangInfo { code: "ko", prefer_hans: false, editing_lang: None },
     LangInfo { code: "uk", prefer_hans: false, editing_lang: None },
     // Spanish, neutral across Spain and Latin America; `es-ES`, `es-MX`, `es-419` … resolve here.

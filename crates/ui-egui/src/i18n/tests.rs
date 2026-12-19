@@ -64,13 +64,17 @@ fn system_locales_map_to_languages() {
 #[test]
 fn settings_resolve_with_fallback() {
     needs_catalogs!();
-    assert_eq!(Lang::from_pref("ja"), lang("ja"));
-    assert_eq!(Lang::from_pref("ZH-HANS"), lang("zh-hans"));
+    assert_eq!(Lang::from_pref("ko"), lang("ko"));
+    assert_eq!(Lang::from_pref("PT-BR"), lang("pt-br"));
+    // Japanese and Chinese are no longer interface languages: a saved choice follows the system.
+    assert_eq!(Lang::from_pref("ja"), Lang::EN);
+    assert_eq!(Lang::from_pref("zh-hans"), Lang::EN);
     assert_eq!(Lang::from_pref("en"), Lang::EN);
     // `auto` and unknown codes follow the system (English under test).
     assert_eq!(Lang::from_pref(AUTO), Lang::EN);
     assert_eq!(Lang::from_pref("xx-unknown"), Lang::EN);
-    assert_eq!(normalize_pref("Zh-Hant"), Some("zh-hant"));
+    assert_eq!(normalize_pref("Pt-BR"), Some("pt-br"));
+    assert_eq!(normalize_pref("pt-br"), None);
     assert_eq!(normalize_pref("Auto"), Some(AUTO));
     assert_eq!(normalize_pref("zh"), None, "only exact codes are settings");
     assert_eq!(normalize_pref("xx"), None);
@@ -104,18 +108,18 @@ fn the_language_setting_is_a_ui_command_and_persists() {
     embedded_host(&ctx);
     let mut app = new_app(pilotword_doc::Document::new());
     assert_eq!(app.ui.language, AUTO);
-    let r = app.run("ui.language", serde_json::json!({"value": "ZH-HANT"})).unwrap();
-    assert_eq!(app.ui.language, "zh-hant");
-    assert_eq!(r["effective"], "zh-hant");
+    let r = app.run("ui.language", serde_json::json!({"value": "PT-BR"})).unwrap();
+    assert_eq!(app.ui.language, "pt-br");
+    assert_eq!(r["effective"], "pt-br");
     assert!(r["available"].as_array().is_some_and(|a| a.len() == LANGUAGES.len()));
     assert!(app.run("ui.language", serde_json::json!({"value": "xx"})).is_err());
-    assert_eq!(app.ui.language, "zh-hant", "an unknown code keeps the setting");
+    assert_eq!(app.ui.language, "pt-br", "an unknown code keeps the setting");
     // The next frame binds the setting's language.
     frame(&ctx, &mut app);
-    assert_eq!(current(), lang("zh-hant"));
+    assert_eq!(current(), lang("pt-br"));
     let saved = serde_json::to_string(&app.ui).unwrap();
     let restored: crate::prefs::Prefs = serde_json::from_str(&saved).unwrap();
-    assert_eq!(restored.language, "zh-hant");
+    assert_eq!(restored.language, "pt-br");
     // Settings saved before this option existed follow the system.
     let legacy: crate::prefs::Prefs = serde_json::from_str(r#"{"tab":"Home"}"#).unwrap();
     assert_eq!(legacy.language, AUTO);
@@ -262,9 +266,6 @@ fn every_shipped_translation_is_drawn_by_the_interface_fonts() {
         // A Han language is drawn by its craft-fonts face alone; a build without that face (no
         // `CRAFT_FONTS_DIR`, or a directory lacking it) has nothing to check, as in the caption test.
         let face = match code {
-            "zh-hans" => Some("Hans"),
-            "zh-hant" => Some("Hant"),
-            "ja" => Some("Jpan"),
             "ko" => Some("Kore"),
             _ => None,
         };
